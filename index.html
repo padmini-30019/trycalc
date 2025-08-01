@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Multi-Calculator App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fdf6fd, #e0f7fa);
+      overflow: hidden;
+    }
+    .tab-active {
+      background-color: #3b82f6;
+      color: white;
+    }
+    .tab-inactive {
+      background-color: #e5e7eb;
+      color: #1f2937;
+    }
+    .background-decor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 6s ease-in-out infinite;
+    }
+    .shape1 { background: #fbcfe8; width: 80px; height: 80px; top: 60%; left: 10%; animation-duration: 10s; }
+    .shape2 { background: #a5f3fc; width: 50px; height: 50px; top: 20%; left: 75%; animation-duration: 8s; }
+    .shape3 { background: #d8b4fe; width: 100px; height: 100px; top: 30%; left: 30%; animation-duration: 9s; }
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen px-4">
+  <div class="background-decor">
+    <div class="shape shape1"></div>
+    <div class="shape shape2"></div>
+    <div class="shape shape3"></div>
+  </div>
+
+  <div class="bg-white border border-gray-300 shadow-xl w-full max-w-sm p-5 space-y-5 rounded-xl z-10">
+    <div class="flex justify-around text-sm flex-wrap gap-2">
+      <button onclick="showSection('standard')" class="tab-btn tab-active px-3 py-2 rounded" id="tab-standard">Standard</button>
+      <button onclick="showSection('bmi')" class="tab-btn tab-inactive px-3 py-2 rounded" id="tab-bmi">BMI</button>
+      <button onclick="showSection('currency')" class="tab-btn tab-inactive px-3 py-2 rounded" id="tab-currency">Currency</button>
+      <button onclick="showSection('formulas')" class="tab-btn tab-inactive px-3 py-2 rounded" id="tab-formulas">Formulas</button>
+    </div>
+
+    <!-- Standard Calculator -->
+    <div id="section-standard" class="section">
+      <input id="calc-display" class="w-full p-2 text-lg border mb-3 rounded text-right" readonly />
+      <div class="grid grid-cols-4 gap-2 text-sm">
+        <button onclick="handleCalcButton('√')" class="bg-gray-100 p-3 rounded">√</button>
+        <button onclick="handleCalcButton('x²')" class="bg-gray-100 p-3 rounded">x²</button>
+        <button onclick="handleCalcButton('1/x')" class="bg-gray-100 p-3 rounded">1/x</button>
+        <button onclick="handleCalcButton('%')" class="bg-gray-100 p-3 rounded">%</button>
+
+        <button onclick="handleCalcButton('7')" class="bg-gray-100 p-3 rounded">7</button>
+        <button onclick="handleCalcButton('8')" class="bg-gray-100 p-3 rounded">8</button>
+        <button onclick="handleCalcButton('9')" class="bg-gray-100 p-3 rounded">9</button>
+        <button onclick="handleCalcButton('/')" class="bg-blue-200 p-3 rounded">/</button>
+
+        <button onclick="handleCalcButton('4')" class="bg-gray-100 p-3 rounded">4</button>
+        <button onclick="handleCalcButton('5')" class="bg-gray-100 p-3 rounded">5</button>
+        <button onclick="handleCalcButton('6')" class="bg-gray-100 p-3 rounded">6</button>
+        <button onclick="handleCalcButton('*')" class="bg-blue-200 p-3 rounded">*</button>
+
+        <button onclick="handleCalcButton('1')" class="bg-gray-100 p-3 rounded">1</button>
+        <button onclick="handleCalcButton('2')" class="bg-gray-100 p-3 rounded">2</button>
+        <button onclick="handleCalcButton('3')" class="bg-gray-100 p-3 rounded">3</button>
+        <button onclick="handleCalcButton('-')" class="bg-blue-200 p-3 rounded">-</button>
+
+        <button onclick="handleCalcButton('0')" class="bg-gray-100 p-3 rounded">0</button>
+        <button onclick="handleCalcButton('.')" class="bg-gray-100 p-3 rounded">.</button>
+        <button onclick="handleCalcButton('+/-')" class="bg-gray-100 p-3 rounded">+/-</button>
+        <button onclick="handleCalcButton('+')" class="bg-blue-200 p-3 rounded">+</button>
+
+        <button onclick="clearCalc()" class="col-span-2 bg-red-400 text-white p-3 rounded">Clear</button>
+        <button onclick="handleCalcButton('=')" class="col-span-2 bg-green-500 text-white p-3 rounded">=</button>
+      </div>
+    </div>
+
+    <!-- BMI Calculator -->
+    <div id="section-bmi" class="section hidden space-y-3 text-sm">
+      <input type="number" id="height" class="w-full p-2 border rounded" placeholder="Height (cm)" />
+      <input type="number" id="weight" class="w-full p-2 border rounded" placeholder="Weight (kg)" />
+      <button onclick="calculateBMI()" class="w-full bg-indigo-500 text-white p-2 rounded">Calculate BMI</button>
+      <div id="bmi-result" class="text-center font-medium mt-2"></div>
+    </div>
+
+    <!-- Currency Converter -->
+    <div id="section-currency" class="section hidden space-y-3 text-sm">
+      <input type="number" id="amount" class="w-full p-2 border rounded" placeholder="Amount" value="1" />
+      <div class="flex gap-2">
+        <select id="from" class="flex-1 p-2 border rounded">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+        </select>
+        <select id="to" class="flex-1 p-2 border rounded">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="GBP">GBP</option>
+        </select>
+      </div>
+      <button onclick="convertCurrency()" class="w-full bg-green-500 text-white p-2 rounded">Convert</button>
+      <div id="currency-result" class="text-center font-medium mt-2"></div>
+    </div>
+
+    <!-- Math Formulas -->
+    <div id="section-formulas" class="section hidden text-sm space-y-4">
+      <div class="bg-gray-100 p-3 rounded shadow">
+        <h3 class="font-semibold text-md mb-2">Algebra</h3>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>x = [-b ± √(b² - 4ac)] / 2a</code></li>
+          <li><code>a² - b² = (a + b)(a - b)</code></li>
+        </ul>
+      </div>
+      <div class="bg-gray-100 p-3 rounded shadow">
+        <h3 class="font-semibold text-md mb-2">Geometry</h3>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>A = πr²</code></li>
+          <li><code>P = 2(l + w)</code></li>
+          <li><code>a² + b² = c²</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rates = {
+      USD: 1,
+      EUR: 0.85,
+      GBP: 0.75
+    };
+
+    function convertCurrency() {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const from = document.getElementById('from').value;
+      const to = document.getElementById('to').value;
+
+      if (isNaN(amount) || amount <= 0 || !rates[from] || !rates[to]) {
+        document.getElementById('currency-result').innerText = "Invalid input.";
+        return;
+      }
+
+      const base = amount / rates[from];
+      const converted = base * rates[to];
+      document.getElementById('currency-result').innerText =
+        `${amount} ${from} = ${converted.toFixed(2)} ${to}`;
+    }
+
+    function handleCalcButton(val) {
+      const display = document.getElementById('calc-display');
+      if (val === '=') {
+        try { display.value = eval(display.value); } catch { display.value = 'Error'; }
+      } else if (val === '√') {
+        display.value = Math.sqrt(parseFloat(display.value)).toFixed(5);
+      } else if (val === 'x²') {
+        display.value = Math.pow(parseFloat(display.value), 2);
+      } else if (val === '1/x') {
+        display.value = (1 / parseFloat(display.value)).toFixed(5);
+      } else if (val === '+/-') {
+        display.value = -parseFloat(display.value);
+      } else if (val === '%') {
+        display.value = parseFloat(display.value) / 100;
+      } else {
+        display.value += val;
+      }
+    }
+
+    function clearCalc() {
+      document.getElementById('calc-display').value = '';
+    }
+
+    function calculateBMI() {
+      const h = parseFloat(document.getElementById('height').value) / 100;
+      const w = parseFloat(document.getElementById('weight').value);
+      if (!h || !w) return;
+      const bmi = (w / (h * h)).toFixed(1);
+      let category = '';
+      if (bmi < 18.5) category = 'Underweight';
+      else if (bmi < 25) category = 'Normal';
+      else if (bmi < 30) category = 'Overweight';
+      else category = 'Obese';
+      document.getElementById('bmi-result').innerHTML =
+        `BMI: <strong>${bmi}</strong><br>Category: <strong>${category}</strong>`;
+    }
+
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`section-${name}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('tab-inactive');
+      });
+      document.getElementById(`tab-${name}`).classList.add('tab-active');
+    }
+  </script>
+</body>
+</html>
